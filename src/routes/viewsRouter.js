@@ -1,37 +1,30 @@
-import { checkAuth } from '../middlewares/auth'
+import { passportAuth, publicRoute } from '../middlewares/auth.js'
 import { Router } from 'express'
-import Productos from '../models/productsModel'
+import Productos from '../models/productsModel.js'
+import passport from 'passport'
 
 const viewsRouter = Router()
 
-viewsRouter.get('/login', checkAuth({ mustBeLoggedIn: false }), (req, res) => {
-  res.render('/login')
+viewsRouter.get('/', publicRoute, (req, res) => {
+  res.render('register')
 })
 
-viewsRouter.get(
-  '/register',
-  checkAuth({ mustBeLoggedIn: false }),
-  (req, res) => {
-    res.render('/register')
-  }
-)
-
-viewsRouter.get('/profile', checkAuth({ mustBeLoggedIn: true }), (req, res) => {
-  res.render('/profile', { user: req.session.user })
+viewsRouter.get('/login', publicRoute, (req, res) => {
+  res.render('login')
 })
 
-viewsRouter.get(
-  '/products',
-  checkAuth({ mustBeLoggedIn: true }),
-  async (req, res) => {
-    try {
-      const products = await Productos.find({}).lean()
-      res.render('/products', { user: req.session.user, products })
-    } catch (error) {
-      console.log(error)
-      res.send('error')
-    }
+viewsRouter.get('/profile', passportAuth('current'), (req, res) => {
+  res.render('profile', { user: req.user })
+})
+
+viewsRouter.get('/products', passportAuth('current'), async (req, res) => {
+  try {
+    const products = await Productos.find({}).lean()
+    res.render('products', { user: req.user, products })
+  } catch (error) {
+    console.log(error)
+    res.send('error')
   }
-)
+})
 
 export default viewsRouter

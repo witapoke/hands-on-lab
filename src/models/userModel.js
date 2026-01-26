@@ -1,27 +1,33 @@
 import mongoose from 'mongoose'
 
 const userSchema = mongoose.Schema({
-  nombre: {
+  first_name: {
     type: String,
     required: true
   },
-  apellido: {
+  last_name: {
     type: String,
-    required: true
-  },
-  edad: {
-    type: Number,
     required: true
   },
   email: {
     type: String,
     unique: true,
+    required: true,
+    lowercase: true
+  },
+  age: {
+    type: Number,
     required: true
+  },
+  cart: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Cart'
   },
   password: {
     type: String,
     required: true
-  }
+  },
+  role: { type: String, default: 'usuario' }
 })
 
 const User = mongoose.model('usuarios', userSchema)

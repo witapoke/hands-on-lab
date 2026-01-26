@@ -11,6 +11,6 @@ const productSchema = mongoose.Schema({
   }
 })
 
-const Productos = mongoose.model('products', productSchema)
+const Products = mongoose.model('products', productSchema)
 
-export default Productos
+export default Products
